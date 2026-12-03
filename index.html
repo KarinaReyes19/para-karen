@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Karen 💌</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif-romantic': ['"Cormorant Garamond"', 'serif'],
+                        'sans-clean': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        wine: {
+                            950: '#fff4ec',
+                            900: '#ffeadb',
+                            800: '#ffd8be',
+                        },
+                        champagne: '#c94200',
+                        blush: '#e04e05',
+                        ruby: '#FF5E0E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo claro crema/durazno luminoso con detalles en naranja #FF5E0E */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 94, 14, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at top, #fffaf5 0%, #fff1e6 48%, #ffe1cc 100%);
+            background-attachment: fixed;
+            color: #3b261c;
+            overflow-x: hidden;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Canvas interactivo de fondo */
+        #romantic-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Tarjetas blancas luminosas con borde suave en #FF5E0E */
+        .dark-glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 94, 14, 0.2);
+            box-shadow:
+                0 18px 40px -14px rgba(255, 94, 14, 0.16),
+                0 4px 14px -4px rgba(59, 38, 28, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* Latido suave del sello de corazón */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 6px 14px rgba(255, 94, 14, 0.45)); }
+            18% { transform: scale(1.13); filter: drop-shadow(0 8px 22px rgba(255, 94, 14, 0.65)); }
+            34% { transform: scale(1); filter: drop-shadow(0 6px 14px rgba(255, 94, 14, 0.45)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 7px 18px rgba(255, 133, 71, 0.58)); }
+            68% { transform: scale(1); filter: drop-shadow(0 6px 14px rgba(255, 94, 14, 0.45)); }
+        }
+        .heart-pulse {
+            animation: softPulse 2.6s infinite ease-in-out;
+        }
+
+        /* Animación de apertura del sobre */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(175deg);
+        }
+        .envelope-letter-peek {
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, opacity 0.6s ease;
+        }
+        .envelope-open .envelope-letter-peek {
+            transform: translateY(-28px);
+            opacity: 1;
+        }
+
+        /* Aparición suave de secciones */
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-up {
+            animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Tarjetas interactivas de "Lo que sí me das" */
+        .reason-card {
+            background: #fff9f5;
+            border: 1px solid rgba(255, 94, 14, 0.2);
+            box-shadow: 0 4px 12px -4px rgba(255, 94, 14, 0.08);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reason-card:hover {
+            border-color: rgba(255, 94, 14, 0.55);
+            transform: translateY(-2px);
+        }
+        .reason-card.revealed {
+            background: linear-gradient(145deg, #fff3eb 0%, #ffe6d4 100%);
+            border-color: rgba(255, 94, 14, 0.55);
+            box-shadow: 0 10px 22px -10px rgba(255, 94, 14, 0.3);
+        }
+        .reason-card.active-focus {
+            border-color: #FF5E0E;
+            box-shadow: 0 0 0 2px rgba(255, 94, 14, 0.18), 0 10px 24px -8px rgba(255, 94, 14, 0.38);
+        }
+
+        /* Barra flotante del reproductor musical */
+        .music-bar {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 94, 14, 0.28);
+            box-shadow: 0 14px 32px -8px rgba(255, 94, 14, 0.22), 0 4px 12px -4px rgba(59, 38, 28, 0.08);
+        }
+
+        /* Botón principal con brillo cálido en #FF5E0E */
+        .btn-warm-glow {
+            background: linear-gradient(125deg, #e04b00 0%, #FF5E0E 52%, #ff8243 100%);
+            box-shadow: 0 10px 26px -6px rgba(255, 94, 14, 0.52);
+            transition: all 0.35s ease;
+        }
+        .btn-warm-glow:hover, .btn-warm-glow:active {
+            transform: translateY(-1.5px) scale(1.01);
+            box-shadow: 0 14px 32px -6px rgba(255, 94, 14, 0.68);
+        }
+    </style>
+</head>
+<body class="relative selection:bg-ruby/40 selection:text-white">
+
+    <!-- Canvas de fondo con corazones flotantes y destellos -->
+    <canvas id="romantic-canvas"></canvas>
+
+    <!-- ===================================================================== -->
+    <!-- 1. PORTADA: EL SOBRE SELLADO                                          -->
+    <!-- ===================================================================== -->
+    <section id="cover-screen" class="relative z-10 min-h-[100dvh] w-full max-w-md mx-auto px-6 py-12 flex flex-col items-center justify-center text-center transition-all duration-700 ease-out">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#FF5E0E] font-medium mb-2">
+            Escaneaste un pedacito de mi corazón
+        </p>
+        <h1 class="font-serif-romantic text-5xl sm:text-6xl font-semibold text-[#2c1a12] tracking-wide mb-2">
+            Para Karen
+        </h1>
+        <p class="font-serif-romantic italic text-lg sm:text-xl text-[#c94200] leading-snug max-w-xs mb-10">
+            Mi guapa · Mi amor bonito · Mi curita al corazón
+        </p>
+
+        <!-- Sobre elegante crema con sello naranja #FF5E0E -->
+        <div id="envelope-trigger" role="button" tabindex="0" aria-label="Toca el corazón para abrir"
+            class="envelope-wrapper relative w-72 h-48 sm:w-80 sm:h-52 cursor-pointer group focus:outline-none">
+
+            <!-- Halo luminoso detrás del sobre -->
+            <div class="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-[#FF5E0E]/20 via-[#ff9d6c]/20 to-[#ffd5bd]/35 blur-2xl opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+            <!-- Carta interior que asoma al abrir -->
+            <div class="envelope-letter-peek absolute inset-x-4 top-3 bottom-3 rounded-xl bg-white border border-[#FF5E0E]/30 opacity-0 flex flex-col items-center justify-start pt-5 px-4 shadow-lg">
+                <div class="w-10 h-0.5 bg-[#FF5E0E]/70 rounded-full mb-2"></div>
+                <p class="font-serif-romantic italic text-[#c94200] text-sm">Léelo despacito...</p>
+            </div>
+
+            <!-- Cuerpo del sobre -->
+            <div class="relative w-full h-full rounded-2xl overflow-hidden border border-[#FF5E0E]/25 shadow-xl bg-gradient-to-br from-[#ffffff] to-[#fff1e6]">
+                <svg viewBox="0 0 320 208" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0L160 112L320 0V208H0V0Z" fill="#fff7f0"/>
+                    <path d="M0 208L128 96L160 118L192 96L320 208H0Z" fill="#ffffff" stroke="rgba(255,94,14,0.22)" stroke-width="1"/>
+                    <path d="M12 196L120 104" stroke="rgba(255,94,14,0.16)" stroke-width="1"/>
+                    <path d="M308 196L200 104" stroke="rgba(255,94,14,0.16)" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <!-- Solapa superior animada -->
+            <div class="envelope-flap absolute inset-x-0 top-0 h-[58%] pointer-events-none">
+                <svg viewBox="0 0 320 120" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 2H318L160 114L2 2Z" fill="url(#flapGrad)" stroke="rgba(255,94,14,0.28)" stroke-width="1.2"/>
+                    <defs>
+                        <linearGradient id="flapGrad" x1="160" y1="0" x2="160" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#ffffff"/>
+                            <stop offset="1" stop-color="#ffeadb"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Sello de corazón brillante -->
+            <div class="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-20">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#ff8547] via-[#FF5E0E] to-[#d94600] border-2 border-white flex items-center justify-center shadow-xl heart-pulse">
+                    <svg class="w-7 h-7 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-9 text-xs sm:text-sm text-[#8a5136] tracking-wide font-normal animate-pulse max-w-xs">
+            Sube un poquito el volumen y toca el corazón para abrir
+        </p>
+    </section>
+
+    <!-- Audio directo de "Autodiagnóstico — Camilo" (funciona al instante en archivo local y en web) -->
+    <audio id="direct-audio" preload="auto" loop playsinline
+        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/18/14/f2/1814f25f-da43-22ef-fcca-e6f903738966/mzaf_15627550815760937990.plus.aac.p.m4a">
+    </audio>
+
+    <!-- ===================================================================== -->
+    <!-- MINI REPRODUCTOR DE VIDEO / SPOTIFY (OPCIONAL AL TOCAR "VER VIDEO")   -->
+    <!-- ===================================================================== -->
+    <div id="yt-mini-wrapper"
+        class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg z-30 overflow-hidden rounded-2xl border border-[#FF5E0E]/30 bg-white shadow-2xl transition-all duration-300 opacity-0 scale-95 pointer-events-none">
+        <div id="video-stage" class="aspect-video w-full bg-black relative">
+            <div id="yt-player-mount" class="w-full h-full"></div>
+        </div>
+        <div id="yt-error-fallback" class="px-4 py-2.5 bg-[#fff4ec] border-t border-[#FF5E0E]/20 flex items-center justify-between gap-2 text-xs text-[#6e3b22]">
+            <span>Canción completa:</span>
+            <a href="https://www.youtube.com/watch?v=RF1KvtyneK4" target="_blank" rel="noopener noreferrer"
+                class="shrink-0 px-3 py-1 rounded-full bg-[#FF5E0E] text-white font-medium hover:bg-[#e04b00] transition-colors">
+                Abrir en YouTube ↗
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA FLOTANTE DE MÚSICA                                              -->
+    <!-- ===================================================================== -->
+    <div id="floating-music-bar" class="fixed bottom-4 inset-x-4 z-40 max-w-lg mx-auto opacity-0 translate-y-6 pointer-events-none transition-all duration-500">
+        <!-- Barra compacta elegante -->
+        <div class="music-bar rounded-full px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="btn-music-toggle" type="button" aria-label="Reproducir o pausar música"
+                    class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-[#ff8547] via-[#FF5E0E] to-[#d94600] border border-white/80 flex items-center justify-center text-white shadow-md active:scale-95 transition-transform">
+                    <span id="music-icon" class="text-xs leading-none">▶</span>
+                </button>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm text-[#2c1a12] font-semibold truncate">
+                        🎵 Autodiagnóstico — Camilo
+                    </p>
+                    <p id="music-status" class="text-[10px] text-[#c94200] truncate">
+                        Preparando canción...
+                    </p>
+                </div>
+            </div>
+            <button id="btn-toggle-video" type="button"
+                class="shrink-0 text-[11px] font-medium text-[#FF5E0E] hover:bg-[#FF5E0E] hover:text-white border border-[#FF5E0E]/35 rounded-full px-3 py-1.5 transition-colors">
+                Ver video
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENIDO PRINCIPAL (SE REVELA AL ABRIR EL SOBRE)                     -->
+    <!-- ===================================================================== -->
+    <main id="main-content" class="hidden relative z-10 w-full max-w-lg mx-auto px-5 pt-10 pb-28 space-y-8">
+
+        <!-- Encabezado suave -->
+        <header class="text-center space-y-1 fade-up">
+            <p class="text-[11px] uppercase tracking-[0.26em] text-[#FF5E0E] font-medium">Para Karen</p>
+            <h2 class="font-serif-romantic italic text-3xl sm:text-4xl font-semibold text-[#2c1a12]">
+                Mi guapa, mi amor bonito
+            </h2>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- 1. MENSAJE INICIAL (DIRECTO AL CORAZÓN)                           -->
+        <!-- ================================================================= -->
+        <section class="dark-glass rounded-3xl p-7 sm:p-8 relative overflow-hidden fade-up">
+            <div class="absolute -top-14 right-0 w-44 h-44 bg-[#FF5E0E]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <h3 class="font-serif-romantic italic text-3xl sm:text-4xl font-semibold text-[#FF5E0E] mb-4 relative z-10">
+                Lo que quiero que sepas...
+            </h3>
+
+            <div class="space-y-4 text-[15px] sm:text-base text-[#4a3226] leading-relaxed font-normal relative z-10">
+                <p>
+                    Lo nuestro nunca se trató de falta de amor. Sé que en algún momento dudaste y pensaste que no tenías suficiente para darme o que yo merecía algo distinto.
+                </p>
+                <p>
+                    Pero quiero decírtelo con el corazón en la mano y con toda la calma del mundo: <span class="text-[#c94200] font-semibold">para mí, tú ya eres más que suficiente tal y como eres hoy</span>.
+                </p>
+                <p class="text-[#FF5E0E] font-medium">
+                    Yo no busco perfección; te elijo y te quiero a ti, mi amor bonito.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 2. SECCIÓN INTERACTIVA: "Lo que sí me das sin darte cuenta"       -->
+        <!-- ================================================================= -->
+        <section class="dark-glass rounded-3xl p-6 sm:p-8 fade-up">
+            <div class="text-center mb-5">
+                <h3 class="font-serif-romantic italic text-3xl sm:text-4xl font-semibold text-[#FF5E0E] leading-tight">
+                    Lo que sí me das <span class="block text-2xl sm:text-3xl text-[#2c1a12]">sin darte cuenta</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-[#7a523e] mt-2 font-normal">
+                    Toca cada corazón para descubrirlo
+                </p>
+                <div class="inline-flex items-center gap-2 mt-3 px-3.5 py-1 rounded-full bg-[#fff2e8] border border-[#FF5E0E]/30 text-xs font-medium text-[#c94200]">
+                    <span id="discovered-counter">0 de 8 descubiertos</span>
+                </div>
+            </div>
+
+            <!-- Cuadrícula de 8 corazones interactivos (2 columnas en móvil) -->
+            <div id="reasons-grid" class="grid grid-cols-2 gap-3">
+                <!-- Generados dinámicamente con JavaScript -->
+            </div>
+
+            <!-- Tarjeta de detalle del corazón seleccionado -->
+            <div id="reason-detail-box" class="hidden mt-5 p-5 rounded-2xl bg-gradient-to-br from-[#fff5ee] to-[#ffffff] border border-[#FF5E0E]/35 shadow-md fade-up">
+                <p id="detail-badge" class="text-[10px] uppercase tracking-[0.22em] text-[#FF5E0E] font-semibold mb-1"></p>
+                <h4 id="detail-title" class="font-serif-romantic italic text-2xl font-semibold text-[#2c1a12] leading-snug mb-2"></h4>
+                <p id="detail-text" class="text-sm sm:text-[15px] text-[#4a3226] leading-relaxed font-normal"></p>
+            </div>
+
+            <!-- Frase destacada que aparece al descubrir los 8 corazones -->
+            <div id="all-discovered-banner" class="hidden mt-5 p-5 rounded-2xl bg-gradient-to-r from-[#fff1e6] via-[#ffe2cc] to-[#fff1e6] border border-[#FF5E0E]/40 text-center fade-up">
+                <p class="font-serif-romantic italic text-2xl sm:text-3xl font-semibold text-[#c94200] leading-snug">
+                    “¿Ves? Eso que tú crees que 'no es suficiente', para mí lo es todo.”
+                </p>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 3. CIERRE EMOTIVO Y FINAL INTERACTIVO                             -->
+        <!-- ================================================================= -->
+        <section class="dark-glass rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden fade-up">
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-36 bg-[#FF5E0E]/12 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="text-3xl mb-3 relative z-10">🩹🧡</div>
+            <h3 class="font-serif-romantic italic text-3xl sm:text-4xl font-semibold text-[#FF5E0E] mb-4 relative z-10">
+                Mi autodiagnóstico
+            </h3>
+
+            <p class="text-[15px] sm:text-base text-[#4a3226] leading-relaxed font-normal mb-7 relative z-10">
+                Si estar enamorada de ti es un diagnóstico, yo no quiero cura... porque tú ya eres mi curita al corazón.
+            </p>
+
+            <!-- Botón interactivo final -->
+            <button id="btn-soften" type="button"
+                class="btn-warm-glow w-full py-4 px-6 rounded-2xl text-white font-medium text-sm sm:text-base tracking-wide relative z-10">
+                Ablandar un poquito este corazón 🧡
+            </button>
+
+            <!-- Mensaje final revelado al presionar el botón -->
+            <div id="final-reveal" class="hidden mt-7 pt-6 border-t border-[#FF5E0E]/20 space-y-5 relative z-10 fade-up">
+                <p class="font-serif-romantic italic text-2xl sm:text-[26px] font-medium text-[#2c1a12] leading-relaxed">
+                    “Aquí estoy para ti, mi guapa. Sin presiones, sin miedos y a tu ritmo. Cuando quieras volver a intentarlo conmigo, aquí te espero con el corazón abierto.”
+                </p>
+                <p class="font-serif-romantic italic text-xl font-semibold text-[#FF5E0E] pt-2">
+                    Con todo mi cariño, Karina 🧡
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           1. AUDIO INSTANTÁNEO + VIDEO OPCIONAL ("Autodiagnóstico" - Camilo)
+        ===================================================================== */
+        const YT_VIDEO_ID = 'RF1KvtyneK4';
+        const SPOTIFY_TRACK_ID = '0rXhP1OBNTTMwrfSOzKX7U';
+        const isHttpOrigin = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+        const directAudio = document.getElementById('direct-audio');
+        const floatingMusicBar = document.getElementById('floating-music-bar');
+        const ytMiniWrapper = document.getElementById('yt-mini-wrapper');
+        const videoStage = document.getElementById('video-stage');
+        const ytPlayerMount = document.getElementById('yt-player-mount');
+        const btnMusicToggle = document.getElementById('btn-music-toggle');
+        const musicIcon = document.getElementById('music-icon');
+        const musicStatus = document.getElementById('music-status');
+        const btnToggleVideo = document.getElementById('btn-toggle-video');
+
+        let ytPlayer = null;
+        let isYTReady = false;
+        let isYTPlaying = false;
+        let isVideoMounted = false;
+        let isVideoVisible = false;
+
+        directAudio.volume = 0.92;
+
+        directAudio.addEventListener('playing', () => {
+            musicIcon.textContent = '❚❚';
+            musicStatus.textContent = 'Sonando para ti...';
+        });
+
+        directAudio.addEventListener('waiting', () => {
+            if (!directAudio.paused) {
+                musicStatus.textContent = 'Cargando canción...';
+            }
+        });
+
+        directAudio.addEventListener('pause', () => {
+            if (!isYTPlaying) {
+                musicIcon.textContent = '▶';
+                musicStatus.textContent = 'En pausa';
+            }
+        });
+
+        directAudio.addEventListener('error', () => {
+            if (!isYTPlaying) {
+                musicIcon.textContent = '▶';
+                musicStatus.textContent = 'Toca "Ver video" para escuchar';
+            }
+        });
+
+        function mountVideoPlayerOnce() {
+            if (isVideoMounted) return;
+            isVideoMounted = true;
+
+            if (!isHttpOrigin) {
+                // En archivo local (file://) YouTube bloquea embeds, así que mostramos Spotify limpio
+                videoStage.className = 'w-full bg-[#fff4ec] p-2.5';
+                ytPlayerMount.innerHTML = `
+                    <iframe
+                        style="border-radius: 12px;"
+                        src="https://open.spotify.com/embed/track/${SPOTIFY_TRACK_ID}?utm_source=generator"
+                        width="100%"
+                        height="152"
+                        frameborder="0"
+                        allowfullscreen=""
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="eager">
+                    </iframe>
+                `;
+                return;
+            }
+
+            const params = new URLSearchParams({
+                enablejsapi: '1',
+                playsinline: '1',
+                loop: '1',
+                playlist: YT_VIDEO_ID,
+                rel: '0',
+                modestbranding: '1'
+            });
+            if (window.location.origin && window.location.origin !== 'null') {
+                params.set('origin', window.location.origin);
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.id = 'yt-player';
+            iframe.className = 'w-full h-full';
+            iframe.title = 'Autodiagnóstico — Camilo';
+            iframe.src = `https://www.youtube.com/embed/${YT_VIDEO_ID}?${params.toString()}`;
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute(
+                'allow',
+                'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+            );
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.setAttribute('allowfullscreen', '');
+
+            ytPlayerMount.innerHTML = '';
+            ytPlayerMount.appendChild(iframe);
+
+            window.onYouTubeIframeAPIReady = initYouTubePlayer;
+            if (window.YT && window.YT.Player) {
+                initYouTubePlayer();
+            } else {
+                const tag = document.createElement('script');
+                tag.src = 'https://www.youtube.com/iframe_api';
+                tag.async = true;
+                document.head.appendChild(tag);
+            }
+        }
+
+        function initYouTubePlayer() {
+            if (ytPlayer || !window.YT || !window.YT.Player) return;
+            try {
+                ytPlayer = new YT.Player('yt-player', {
+                    events: {
+                        onReady: function () {
+                            isYTReady = true;
+                        },
+                        onStateChange: function (event) {
+                            if (event.data === YT.PlayerState.PLAYING) {
+                                isYTPlaying = true;
+                                // Pausar el audio de fondo para que nunca suenen los dos a la vez
+                                if (!directAudio.paused) {
+                                    directAudio.pause();
+                                }
+                                musicIcon.textContent = '❚❚';
+                                musicStatus.textContent = 'Sonando video...';
+                            } else if (event.data === YT.PlayerState.PAUSED) {
+                                isYTPlaying = false;
+                                if (directAudio.paused) {
+                                    musicIcon.textContent = '▶';
+                                    musicStatus.textContent = 'En pausa';
+                                }
+                            } else if (event.data === YT.PlayerState.ENDED) {
+                                isYTPlaying = false;
+                                if (ytPlayer) ytPlayer.playVideo();
+                            }
+                        }
+                    }
+                });
+            } catch (_) {}
+        }
+
+        function setVideoVisible(visible) {
+            isVideoVisible = visible;
+            if (visible) {
+                mountVideoPlayerOnce();
+                ytMiniWrapper.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+                ytMiniWrapper.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+                btnToggleVideo.textContent = 'Ocultar';
+            } else {
+                ytMiniWrapper.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+                ytMiniWrapper.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+                btnToggleVideo.textContent = 'Ver video';
+            }
+        }
+
+        function tryPlayMusic() {
+            musicStatus.textContent = 'Iniciando canción...';
+            try {
+                directAudio.muted = false;
+                directAudio.volume = 0.92;
+                const playPromise = directAudio.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise
+                        .then(() => {
+                            musicIcon.textContent = '❚❚';
+                            musicStatus.textContent = 'Sonando para ti...';
+                        })
+                        .catch(() => {
+                            musicIcon.textContent = '▶';
+                            musicStatus.textContent = 'Toca ▶ para activar el audio';
+                        });
+                }
+            } catch (err) {
+                musicIcon.textContent = '▶';
+                musicStatus.textContent = 'Toca ▶ para activar el audio';
+            }
+        }
+
+        btnMusicToggle.addEventListener('click', () => {
+            if (isYTPlaying && ytPlayer && isYTReady) {
+                ytPlayer.pauseVideo();
+                return;
+            }
+            if (!directAudio.paused) {
+                directAudio.pause();
+            } else {
+                tryPlayMusic();
+            }
+        });
+
+        btnToggleVideo.addEventListener('click', () => {
+            setVideoVisible(!isVideoVisible);
+        });
+
+        /* =====================================================================
+           2. DATOS DE LAS 8 RAZONES REALES ("Lo que sí me das sin darte cuenta")
+        ===================================================================== */
+        const reasonsData = [
+            {
+                shortTitle: "Quererme mucho",
+                title: "Quererme mucho",
+                text: "Tu forma tan sincera de quererme, ese amor bonito y genuino que me llena el alma cada día."
+            },
+            {
+                shortTitle: "Aceptarme tal como soy",
+                title: "Aceptarme tal como soy",
+                text: "Quererme con mis luces y mis días difíciles, sin intentar cambiar mi esencia ni pedirme que sea alguien más."
+            },
+            {
+                shortTitle: "Amarme por lo que soy",
+                title: "Amarme por lo que soy y no por lo que tengo",
+                text: "Quererme de verdad, por mi esencia y mi corazón, sin ningún interés detrás. Eso vale oro."
+            },
+            {
+                shortTitle: "Respetarme y cuidarme",
+                title: "No ofenderme ni tratarme mal",
+                text: "Tu respeto, tu paz y la forma tan sana y bonita en que cuidas mi corazón incluso cuando hay diferencias."
+            },
+            {
+                shortTitle: "Mi comida favorita",
+                title: "Hacerme lo que más me gusta de comer",
+                text: "Esos detalles hechos con tus manos y con tanto cariño que me derriten y me hacen sentir súper amada."
+            },
+            {
+                shortTitle: "Cuidarme siempre",
+                title: "Cuidarme siempre",
+                text: "Estar pendiente de mí en lo grande y en lo pequeño, y ser mi curita al corazón cuando más lo necesito."
+            },
+            {
+                shortTitle: "Hacerme mejor persona",
+                title: "Hacerme una mejor persona y ayudarme a expresarme",
+                text: "Inspirarme a crecer cada día y tenerme la paciencia para enseñarme a hablar y expresar lo que siento de una mejor manera."
+            },
+            {
+                shortTitle: "Cuidar mi dinero",
+                title: "Cuidar siempre mi dinero",
+                text: "Pensar en mi bienestar, apoyarme en lo práctico y cuidarme incluso en esos detalles que casi nadie ve."
+            }
+        ];
+
+        const revealedSet = new Set();
+
+        /* =====================================================================
+           3. RENDERIZADO DE LA CUADRÍCULA DE 8 CORAZONES INTERACTIVOS
+        ===================================================================== */
+        const reasonsGrid = document.getElementById('reasons-grid');
+        const discoveredCounter = document.getElementById('discovered-counter');
+        const reasonDetailBox = document.getElementById('reason-detail-box');
+        const detailBadge = document.getElementById('detail-badge');
+        const detailTitle = document.getElementById('detail-title');
+        const detailText = document.getElementById('detail-text');
+        const allDiscoveredBanner = document.getElementById('all-discovered-banner');
+
+        function buildReasonsGrid() {
+            reasonsGrid.innerHTML = '';
+
+            reasonsData.forEach((item, index) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'reason-card rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center text-center gap-2 min-h-[104px] focus:outline-none';
+                card.dataset.index = index;
+
+                card.innerHTML = `
+                    <div class="heart-badge w-10 h-10 rounded-full bg-[#fff0e5] border border-[#FF5E0E]/25 flex items-center justify-center text-[#FF5E0E] transition-all duration-300">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <span class="card-label text-xs sm:text-[13px] text-[#7a4c35] font-normal leading-tight">
+                        Corazón #${index + 1}
+                    </span>
+                `;
+
+                card.addEventListener('click', (e) => {
+                    const isNew = !revealedSet.has(index);
+                    revealedSet.add(index);
+
+                    // Quitar foco activo de otras tarjetas y aplicarlo a esta
+                    document.querySelectorAll('.reason-card').forEach(el => el.classList.remove('active-focus'));
+                    card.classList.add('revealed', 'active-focus');
+
+                    const badge = card.querySelector('.heart-badge');
+                    badge.classList.remove('bg-[#fff0e5]', 'text-[#FF5E0E]', 'border-[#FF5E0E]/25');
+                    badge.classList.add('bg-gradient-to-br', 'from-[#ff8547]', 'to-[#FF5E0E]', 'text-white', 'border-[#FF5E0E]', 'shadow-md');
+
+                    const label = card.querySelector('.card-label');
+                    label.textContent = item.shortTitle;
+                    label.classList.remove('text-[#7a4c35]', 'font-normal');
+                    label.classList.add('text-[#2c1a12]', 'font-semibold');
+
+                    // Mostrar tarjeta de detalle con el texto completo
+                    detailBadge.textContent = `Razón ${index + 1} de ${reasonsData.length}`;
+                    detailTitle.textContent = item.title;
+                    detailText.textContent = item.text;
+                    reasonDetailBox.classList.remove('hidden');
+
+                    // Actualizar contador
+                    discoveredCounter.textContent = `${revealedSet.size} de ${reasonsData.length} descubiertos`;
+
+                    if (isNew) {
+                        spawnTouchBurst(e.clientX, e.clientY, 8);
+                    }
+
+                    // Si ya descubrió los 8 corazones, mostrar la frase dorada
+                    if (revealedSet.size === reasonsData.length) {
+                        allDiscoveredBanner.classList.remove('hidden');
+                        if (isNew) {
+                            launchCelebrationShower(50);
+                        }
+                    }
+                });
+
+                reasonsGrid.appendChild(card);
+            });
+        }
+
+        buildReasonsGrid();
+
+        /* =====================================================================
+           4. APERTURA DEL SOBRE (INICIA MÚSICA) Y CIERRE INTERACTIVO
+        ===================================================================== */
+        const coverScreen = document.getElementById('cover-screen');
+        const mainContent = document.getElementById('main-content');
+        const envelopeTrigger = document.getElementById('envelope-trigger');
+
+        function openEnvelope() {
+            if (envelopeTrigger.classList.contains('envelope-open')) return;
+
+            envelopeTrigger.classList.add('envelope-open');
+
+            // Dispara inmediatamente la reproducción de la canción en el gesto del usuario
+            tryPlayMusic();
+
+            const rect = envelopeTrigger.getBoundingClientRect();
+            spawnTouchBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+
+            setTimeout(() => {
+                coverScreen.style.opacity = '0';
+                coverScreen.style.transform = 'translateY(-18px)';
+            }, 520);
+
+            setTimeout(() => {
+                coverScreen.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                floatingMusicBar.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+                floatingMusicBar.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 950);
+        }
+
+        envelopeTrigger.addEventListener('click', openEnvelope);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        // Botón final: "Ablandar un poquito este corazón 🧡"
+        const btnSoften = document.getElementById('btn-soften');
+        const finalReveal = document.getElementById('final-reveal');
+
+        btnSoften.addEventListener('click', (e) => {
+            launchCelebrationShower(100);
+            spawnTouchBurst(e.clientX, e.clientY, 16);
+
+            btnSoften.textContent = 'Gracias por leerme con el corazón 🧡';
+            btnSoften.classList.add('opacity-90');
+            finalReveal.classList.remove('hidden');
+
+            setTimeout(() => {
+                finalReveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+        });
+
+        /* =====================================================================
+           5. FONDO INTERACTIVO EN CANVAS (CORAZONES Y DESTELLOS ANARANJADOS)
+        ===================================================================== */
+        const canvas = document.getElementById('romantic-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 0;
+        let ch = 0;
+
+        const ambientItems = [];
+        const touchParticles = [];
+        const showerParticles = [];
+
+        function resizeCanvas() {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createAmbientItem(randomY = false) {
+            const isHeart = Math.random() > 0.45;
+            const palette = [
+                'rgba(255, 94, 14, 0.28)',
+                'rgba(255, 138, 76, 0.28)',
+                'rgba(255, 176, 133, 0.34)'
+            ];
+            return {
+                x: Math.random() * cw,
+                y: randomY ? Math.random() * ch : ch + 20,
+                size: isHeart ? 5 + Math.random() * 8 : 1.2 + Math.random() * 2.2,
+                speedY: 0.22 + Math.random() * 0.45,
+                sway: Math.random() * Math.PI * 2,
+                swaySpeed: 0.008 + Math.random() * 0.014,
+                isHeart,
+                color: palette[Math.floor(Math.random() * palette.length)]
+            };
+        }
+
+        for (let i = 0; i < 36; i++) {
+            ambientItems.push(createAmbientItem(true));
+        }
+
+        function drawHeart(x, y, size, color, alpha = 1, rotation = 0) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurve = size * 0.3;
+            ctx.moveTo(0, topCurve);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurve);
+            ctx.bezierCurveTo(-size / 2, (size + topCurve) / 2, 0, (size + topCurve) / 1.2, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurve) / 1.2, size / 2, (size + topCurve) / 2, size / 2, topCurve);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurve);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function spawnTouchBurst(x, y, count = 6) {
+            const colors = ['#FF5E0E', '#ff8547', '#ffd1b8', '#ff9359'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.6 + Math.random() * 1.8;
+                touchParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.8,
+                    size: 5 + Math.random() * 6,
+                    alpha: 0.95,
+                    decay: 0.016 + Math.random() * 0.014,
+                    rotation: (Math.random() - 0.5) * 0.6,
+                    isHeart: Math.random() > 0.3,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function launchCelebrationShower(count = 85) {
+            const colors = ['#FF5E0E', '#ff8547', '#ffd1b8', '#ff9359', '#d94b04'];
+            for (let i = 0; i < count; i++) {
+                showerParticles.push({
+                    x: Math.random() * cw,
+                    y: -20 - Math.random() * 260,
+                    vx: (Math.random() - 0.5) * 1.6,
+                    vy: 1.4 + Math.random() * 2.4,
+                    size: 6 + Math.random() * 9,
+                    alpha: 0.95,
+                    rotation: (Math.random() - 0.5) * 0.8,
+                    rotSpeed: (Math.random() - 0.5) * 0.04,
+                    isHeart: Math.random() > 0.25,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        // Destellos suaves al tocar cualquier punto de la pantalla
+        document.addEventListener('pointerdown', (e) => {
+            spawnTouchBurst(e.clientX, e.clientY, 4);
+        });
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, cw, ch);
+
+            // 1. Partículas ambientales flotando hacia arriba
+            for (let i = 0; i < ambientItems.length; i++) {
+                const p = ambientItems[i];
+                p.y -= p.speedY;
+                p.sway += p.swaySpeed;
+                const drawX = p.x + Math.sin(p.sway) * 14;
+
+                if (p.isHeart) {
+                    drawHeart(drawX, p.y, p.size, p.color, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(drawX, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                }
+
+                if (p.y < -30) {
+                    ambientItems[i] = createAmbientItem(false);
+                }
+            }
+
+            // 2. Destellos al tocar la pantalla
+            for (let i = touchParticles.length - 1; i >= 0; i--) {
+                const p = touchParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    touchParticles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // 3. Lluvia de celebración
+            for (let i = showerParticles.length - 1; i >= 0; i--) {
+                const p = showerParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotSpeed;
+
+                if (p.y > ch + 40) {
+                    showerParticles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isHeart) {
+                    drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('load', () => {
+            animateCanvas();
+        });
+    </script>
+</body>
+</html>
